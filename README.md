@@ -42,6 +42,7 @@ curl -fsSL https://raw.githubusercontent.com/MrHakan/clipmp3/main/install.sh | b
 
 The script installs the latest release to `/Applications`, installs the download engines with
 [Homebrew](https://brew.sh) (`yt-dlp`, `ffmpeg`, `aria2`), adds the `clipmp3` command and starts the app.
+On first launch macOS asks to let ClipMP3 use your **Downloads** folder and send notifications: click **Allow** on both.
 ClipMP3 then starts with your Mac (turn that off under **Open at Login** in its menu).
 
 <details>
@@ -147,6 +148,9 @@ fetches the latest one.
 - **"ClipMP3 can't be opened because Apple cannot check it":** run
   `xattr -dr com.apple.quarantine /Applications/ClipMP3.app`, or right-click the app → **Open**.
 - **YouTube stopped working:** menu → **Install / Update Download Tools** (sites change; yt-dlp updates often).
+- **A download never finishes / "No access to the download folder":** macOS is waiting for, or was denied,
+  Downloads access. Click **Allow** on the prompt, or turn ClipMP3 on in System Settings → Privacy & Security →
+  Files and Folders.
 - **No notifications:** System Settings → Notifications → ClipMP3 → allow. The menu shows **Turn On Notifications…**
   while they're off. ClipMP3 shows its own banner in the meantime.
 - **The shortcut does nothing:** another app may own it. ClipMP3 tells you at launch; the menu items still work.

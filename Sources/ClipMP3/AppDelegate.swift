@@ -14,6 +14,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         notifier.setUp()
+        // Touch the download folder right away (off the main thread: the call blocks until answered), so
+        // macOS asks for Downloads access now, at first launch, instead of in the middle of a download.
+        let base = Settings.shared.folder("")
+        DispatchQueue.global(qos: .utility).async {
+            try? FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
+            _ = try? FileManager.default.contentsOfDirectory(atPath: base.path)
+        }
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         statusItem.button?.imagePosition = .imageLeading
         let menu = NSMenu()

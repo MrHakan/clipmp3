@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1
+
+- macOS now asks for Downloads folder access at first launch instead of pausing the first download.
+- A denied folder permission gives a clear notification that says where to turn it on.
+
 ## 1.0.0
 
 First release.

@@ -124,3 +124,10 @@ import Testing
         #expect(FileNames.stableID(u) != FileNames.stableID(URL(string: "https://x.org/b.zip")!))
     }
 }
+
+@Suite struct PermissionTests {
+    @Test func explainsMissingFolderAccess() {
+        let msg = Output.errorSummary(["ERROR: [Errno 1] Operation not permitted: '/Users/x/Downloads/ClipMP3/Music'"])
+        #expect(msg.contains("Files and Folders"))
+    }
+}

@@ -34,4 +34,5 @@ for dir in /opt/homebrew/bin /usr/local/bin "$HOME/.local/bin"; do
 done
 
 open "$DEST/ClipMP3.app"
+echo "! macOS will ask to let ClipMP3 use your Downloads folder and send notifications: click Allow."
 echo "✓ ClipMP3 is running in the menu bar. Copy a link and press ⇧⌘Y (MP3) or ⌃⌘Y (video)."

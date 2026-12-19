@@ -51,6 +51,9 @@ public enum Output {
         // "[youtube] dQw4w9WgXcQ: Video unavailable" -> "Video unavailable"
         if let r = s.range(of: #"^\[[^\]]+\] [^:\s]+: "#, options: .regularExpression) { s.removeSubrange(r) }
         if s.hasPrefix("curl: ") { s.removeFirst(6) }
+        if s.localizedCaseInsensitiveContains("Operation not permitted") {
+            return "No access to the download folder. Allow it in System Settings → Privacy & Security → Files and Folders → ClipMP3."
+        }
         return s.count > 200 ? String(s.prefix(199)) + "…" : s
     }
 }
