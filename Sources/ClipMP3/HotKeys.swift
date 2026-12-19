@@ -3,7 +3,7 @@ import Carbon.HIToolbox
 /// System-wide shortcuts via Carbon's RegisterEventHotKey: no Accessibility permission, no event tap,
 /// zero cost while idle (the window server only wakes us when the exact combination is pressed).
 final class HotKeys {
-    private var refs: [EventHotKeyRef] = []
+    private var refs: [UInt32: EventHotKeyRef] = [:]
     private var handlers: [UInt32: () -> Void] = [:]
     private var eventHandler: EventHandlerRef?
 
@@ -27,8 +27,13 @@ final class HotKeys {
         let hotKeyID = EventHotKeyID(signature: 0x434D_5033 /* 'CMP3' */, id: id)
         let status = RegisterEventHotKey(UInt32(keyCode), UInt32(modifiers), hotKeyID, GetApplicationEventTarget(), 0, &ref)
         guard status == noErr, let ref else { return false }
-        refs.append(ref)
+        refs[id] = ref
         handlers[id] = handler
         return true
+    }
+
+    func unregister(id: UInt32) {
+        if let ref = refs.removeValue(forKey: id) { UnregisterEventHotKey(ref) }
+        handlers[id] = nil
     }
 }

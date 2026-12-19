@@ -26,9 +26,9 @@
   <!-- step 2: keycaps -->
   <g transform="translate(460,92)">
     <rect width="360" height="190" rx="20" fill="#111827" stroke="#1F2937"/>
-    <g transform="translate(28,30)"><rect width="92" height="92" rx="18" fill="url(#key)" stroke="#475569" stroke-width="1.5"/><rect x="5" y="5" width="82" height="76" rx="14" fill="#FFFFFF" fill-opacity="0.04"/><text x="46.0" y="59" text-anchor="middle" font-size="40" font-weight="600" fill="#F8FAFC">⇧</text></g>
-    <g transform="translate(134,30)"><rect width="92" height="92" rx="18" fill="url(#key)" stroke="#475569" stroke-width="1.5"/><rect x="5" y="5" width="82" height="76" rx="14" fill="#FFFFFF" fill-opacity="0.04"/><text x="46.0" y="59" text-anchor="middle" font-size="40" font-weight="600" fill="#F8FAFC">⌘</text></g>
-    <g transform="translate(240,30)"><rect width="92" height="92" rx="18" fill="url(#key)" stroke="#475569" stroke-width="1.5"/><rect x="5" y="5" width="82" height="76" rx="14" fill="#FFFFFF" fill-opacity="0.04"/><text x="46.0" y="59" text-anchor="middle" font-size="40" font-weight="600" fill="#F8FAFC">Y</text></g>
+    
+    <g transform="translate(81,30)"><rect width="92" height="92" rx="18" fill="url(#key)" stroke="#475569" stroke-width="1.5"/><rect x="5" y="5" width="82" height="76" rx="14" fill="#FFFFFF" fill-opacity="0.04"/><text x="46.0" y="59" text-anchor="middle" font-size="40" font-weight="600" fill="#F8FAFC">⌘</text></g>
+    <g transform="translate(187,30)"><rect width="92" height="92" rx="18" fill="url(#key)" stroke="#475569" stroke-width="1.5"/><rect x="5" y="5" width="82" height="76" rx="14" fill="#FFFFFF" fill-opacity="0.04"/><text x="46.0" y="59" text-anchor="middle" font-size="40" font-weight="600" fill="#F8FAFC">Y</text></g>
     <text x="180" y="160" text-anchor="middle" font-size="15.5" fill="#94A3B8">MP3 · use <tspan fill="#F1F5F9" font-weight="600">⌃⌘Y</tspan> for video (MP4)</text>
   </g>
   <path d="M834 187 H866 M854 175 L866 187 L854 199" fill="none" stroke="#38BDF8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>

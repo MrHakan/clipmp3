@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.2
+
+- The MP3 shortcut is now plain **⌘Y**. Untick "Use ⌘Y Without Shift" in the menu to go back to ⇧⌘Y.
+
 ## 1.0.1
 
 - macOS now asks for Downloads folder access at first launch instead of pausing the first download.

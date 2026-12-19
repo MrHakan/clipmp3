@@ -9,7 +9,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var statusItem: NSStatusItem!
     private var uiPending = false
 
-    static let audioShortcut = "⇧⌘Y"
+    static var audioShortcut: String { Settings.shared.plainShortcut ? "⌘Y" : "⇧⌘Y" }
     static let videoShortcut = "⌃⌘Y"
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -30,13 +30,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         notifier.toast.onReleased = { Memory.relieve() }
         updateButton()
 
-        let a = hotKeys.register(keyCode: kVK_ANSI_Y, modifiers: cmdKey | shiftKey, id: 1) { [weak self] in self?.grabClipboard(.audio) }
+        let a = registerAudioHotKey()
         let v = hotKeys.register(keyCode: kVK_ANSI_Y, modifiers: cmdKey | controlKey, id: 2) { [weak self] in self?.grabClipboard(.video) }
         if !(a && v) {
             notifier.post(id: "hotkey", title: "Shortcut unavailable",
                           body: "Another app already uses \(a ? Self.videoShortcut : Self.audioShortcut). The menu still works.")
         }
         LoginItem.enableOnFirstLaunch()
+    }
+
+    @discardableResult
+    private func registerAudioHotKey() -> Bool {
+        hotKeys.unregister(id: 1)
+        let mods = Settings.shared.plainShortcut ? cmdKey : cmdKey | shiftKey
+        return hotKeys.register(keyCode: kVK_ANSI_Y, modifiers: mods, id: 1) { [weak self] in self?.grabClipboard(.audio) }
+    }
+
+    @objc private func togglePlainShortcut() {
+        Settings.shared.plainShortcut.toggle()
+        if !registerAudioHotKey() {
+            notifier.post(id: "hotkey", title: "Shortcut unavailable",
+                          body: "Another app already uses \(Self.audioShortcut). The menu still works.")
+        }
     }
 
     func applicationWillTerminate(_ notification: Notification) {
@@ -138,7 +153,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if !downloads.queued.isEmpty { menu.addItem(disabled("\(downloads.queued.count) waiting")) }
         menu.addItem(.separator())
 
-        menu.addItem(item("Download Clipboard as MP3", #selector(grabAudio), key: "y", mods: [.command, .shift]))
+        menu.addItem(item("Download Clipboard as MP3", #selector(grabAudio), key: "y",
+                          mods: Settings.shared.plainShortcut ? [.command] : [.command, .shift]))
         menu.addItem(item("Download Clipboard as Video", #selector(grabVideo), key: "y", mods: [.command, .control]))
         if downloads.isBusy { menu.addItem(item("Cancel All Downloads", #selector(cancelAll))) }
 
@@ -158,6 +174,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let pl = item("Download Whole Playlists", #selector(togglePlaylists))
         pl.state = Settings.shared.wholePlaylists ? .on : .off
         menu.addItem(pl)
+        let plain = item("Use ⌘Y Without Shift", #selector(togglePlainShortcut))
+        plain.state = Settings.shared.plainShortcut ? .on : .off
+        menu.addItem(plain)
         let login = item("Open at Login", #selector(toggleLogin))
         login.state = LoginItem.isEnabled ? .on : .off
         menu.addItem(login)

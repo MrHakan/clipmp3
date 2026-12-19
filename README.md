@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="ClipMP3 — copy a link, press ⇧⌘Y, it's downloaded" width="100%">
+  <img src="assets/banner.svg" alt="ClipMP3 — copy a link, press ⌘Y, it's downloaded" width="100%">
 </p>
 
 <p align="center">
@@ -10,17 +10,17 @@
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-38BDF8?style=flat-square"></a>
 </p>
 
-**ClipMP3** is a tiny macOS menu bar downloader. Copy a link anywhere, press **⇧⌘Y**, and keep working. ClipMP3
+**ClipMP3** is a tiny macOS menu bar downloader. Copy a link anywhere, press **⌘Y**, and keep working. ClipMP3
 downloads it in the background and tells you when it's done. YouTube becomes an MP3, a playlist becomes a
 folder of numbered tracks, and a `.zip` or `.dmg` link is pulled over 16 parallel connections, IDM-style.
 
 <p align="center">
-  <img src="assets/how-it-works.svg" alt="1. Copy any link  2. Press ⇧⌘Y  3. Get a notification when it's downloaded" width="100%">
+  <img src="assets/how-it-works.svg" alt="1. Copy any link  2. Press ⌘Y  3. Get a notification when it's downloaded" width="100%">
 </p>
 
 ## Features
 
-- **One shortcut, any link.** ⇧⌘Y downloads whatever link is on your clipboard. ⌃⌘Y does the same but keeps the video.
+- **One shortcut, any link.** ⌘Y downloads whatever link is on your clipboard. ⌃⌘Y does the same but keeps the video.
 - **Music & video from ~1,800 sites.** YouTube, YouTube Music, SoundCloud, Bandcamp, Vimeo, X, Instagram, TikTok and
   more through [yt-dlp](https://github.com/yt-dlp/yt-dlp). MP3s are best-quality VBR with title, artist and cover art
   embedded; videos are MP4 (H.264/AAC) so they play everywhere, including QuickTime.
@@ -63,8 +63,12 @@ ClipMP3 then starts with your Mac (turn that off under **Open at Login** in its 
 
 | Shortcut | What it does |
 |---|---|
-| **⇧⌘Y** | Download the clipboard link. Media → **MP3**, files → as-is |
+| **⌘Y** | Download the clipboard link. Media → **MP3**, files → as-is |
 | **⌃⌘Y** | Download the clipboard link. Media → **video (MP4)**, files → as-is |
+
+While ClipMP3 runs, ⌘Y is its shortcut everywhere, so it replaces ⌘Y in other apps (Quick Look in Finder,
+History in browsers; Space still opens Quick Look). To keep ⌘Y for those apps, untick **Use ⌘Y Without Shift**
+in the menu and the shortcut becomes ⇧⌘Y.
 
 <img src="assets/menu.svg" alt="ClipMP3 menu: progress, download actions, recent files, settings" width="400" align="right">
 
@@ -75,6 +79,7 @@ The menu has the same actions plus:
 - **Open Downloads Folder / Change Folder…:** files go to `~/Downloads/ClipMP3` by default:
   `Music/` for MP3s, `Video/` for videos, `Files/` for everything else.
 - **Download Whole Playlists:** off = only the linked video.
+- **Use ⌘Y Without Shift:** off = the MP3 shortcut is ⇧⌘Y instead.
 - **Install / Update Download Tools:** runs `brew upgrade yt-dlp`. If YouTube downloads suddenly fail, this fixes it
   almost every time.
 
@@ -102,7 +107,7 @@ Use `clipmp3://grab?mode=video&url=…` for video.
 ## How it works
 
 ```text
-⇧⌘Y ─▶ read clipboard ─▶ find links ─▶ media page? ── yes ─▶ yt-dlp (+ ffmpeg) ─▶ MP3 / MP4 / playlist folder
+⌘Y ─▶ read clipboard ─▶ find links ─▶ media page? ── yes ─▶ yt-dlp (+ ffmpeg) ─▶ MP3 / MP4 / playlist folder
                                             │
                                             └── no / unsupported ─▶ aria2c -x16 (curl fallback) ─▶ file
                                                                          └──▶ notification ─▶ click = show in Finder
