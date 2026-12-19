@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="330" viewBox="0 0 1280 330" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Inter, Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="key" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#334155"/><stop offset="1" stop-color="#1E293B"/></linearGradient>
+    <linearGradient id="ibg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38BDF8"/><stop offset="0.48" stop-color="#2563EB"/><stop offset="1" stop-color="#1E1B4B"/></linearGradient>
+    <linearGradient id="igloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.30"/><stop offset="0.55" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  </defs>
+  <rect width="1280" height="330" rx="28" fill="#0B1020"/>
+  <g font-size="19" font-weight="700" fill="#F1F5F9">
+    <text x="56" y="62"><tspan fill="#38BDF8">1</tspan>  Copy any link</text>
+    <text x="476" y="62"><tspan fill="#38BDF8">2</tspan>  Press the shortcut</text>
+    <text x="896" y="62"><tspan fill="#38BDF8">3</tspan>  It downloads in the background</text>
+  </g>
+  <!-- step 1: address bar -->
+  <g transform="translate(40,92)">
+    <rect width="360" height="190" rx="20" fill="#111827" stroke="#1F2937"/>
+    <circle cx="26" cy="26" r="6" fill="#F87171"/><circle cx="46" cy="26" r="6" fill="#FBBF24"/><circle cx="66" cy="26" r="6" fill="#34D399"/>
+    <rect x="20" y="52" width="320" height="44" rx="12" fill="#1F2937" stroke="#2563EB" stroke-width="2"/>
+    <rect x="38" y="64" width="210" height="20" rx="4" fill="#2563EB" fill-opacity="0.45"/>
+    <text x="40" y="80" font-size="15.5" fill="#F8FAFC">youtube.com/watch?v=ocean…</text>
+    <text x="20" y="134" font-size="15" fill="#94A3B8">YouTube, SoundCloud, X…</text>
+    <text x="20" y="158" font-size="15" fill="#94A3B8">or any file: .zip .dmg .pdf</text>
+    <g transform="translate(270,116)"><rect width="70" height="48" rx="10" fill="url(#key)" stroke="#475569"/><text x="35" y="31" text-anchor="middle" font-size="19" font-weight="600" fill="#F8FAFC">⌘C</text></g>
+  </g>
+  <!-- arrow -->
+  <path d="M414 187 H446 M434 175 L446 187 L434 199" fill="none" stroke="#38BDF8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- step 2: keycaps -->
+  <g transform="translate(460,92)">
+    <rect width="360" height="190" rx="20" fill="#111827" stroke="#1F2937"/>
+    <g transform="translate(28,30)"><rect width="92" height="92" rx="18" fill="url(#key)" stroke="#475569" stroke-width="1.5"/><rect x="5" y="5" width="82" height="76" rx="14" fill="#FFFFFF" fill-opacity="0.04"/><text x="46.0" y="59" text-anchor="middle" font-size="40" font-weight="600" fill="#F8FAFC">⇧</text></g>
+    <g transform="translate(134,30)"><rect width="92" height="92" rx="18" fill="url(#key)" stroke="#475569" stroke-width="1.5"/><rect x="5" y="5" width="82" height="76" rx="14" fill="#FFFFFF" fill-opacity="0.04"/><text x="46.0" y="59" text-anchor="middle" font-size="40" font-weight="600" fill="#F8FAFC">⌘</text></g>
+    <g transform="translate(240,30)"><rect width="92" height="92" rx="18" fill="url(#key)" stroke="#475569" stroke-width="1.5"/><rect x="5" y="5" width="82" height="76" rx="14" fill="#FFFFFF" fill-opacity="0.04"/><text x="46.0" y="59" text-anchor="middle" font-size="40" font-weight="600" fill="#F8FAFC">Y</text></g>
+    <text x="180" y="160" text-anchor="middle" font-size="15.5" fill="#94A3B8">MP3 · use <tspan fill="#F1F5F9" font-weight="600">⌃⌘Y</tspan> for video (MP4)</text>
+  </g>
+  <path d="M834 187 H866 M854 175 L866 187 L854 199" fill="none" stroke="#38BDF8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- step 3: notification -->
+  <g transform="translate(880,92)">
+    <rect width="360" height="190" rx="20" fill="#111827" stroke="#1F2937"/>
+    <rect x="18" y="30" width="324" height="92" rx="18" fill="#2A3142" stroke="#FFFFFF" stroke-opacity="0.08"/>
+    <g transform="translate(16,38) scale(0.078)">
+    <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#ibg)"/>
+    <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#igloss)"/>
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="512" cy="258" r="44" stroke="#fff" stroke-width="30"/>
+      <line x1="512" y1="302" x2="512" y2="596" stroke="#fff" stroke-width="64"/>
+      <polyline points="378,468 512,602 646,468" stroke="#fff" stroke-width="64"/>
+      <path d="M300 642 V710 Q300 772 362 772 H662 Q724 772 724 710 V642" stroke="#A5F3FC" stroke-width="56"/>
+    </g>
+  </g>
+    <text x="102" y="62" font-size="16" font-weight="700" fill="#F8FAFC">Downloaded ✓</text>
+    <text x="324" y="62" font-size="13" fill="#94A3B8" text-anchor="end">now</text>
+    <text x="102" y="86" font-size="15" fill="#CBD5E1">Ocean Waves (Relaxing).mp3</text>
+    <text x="102" y="107" font-size="13" fill="#94A3B8">Click to show in Finder</text>
+    <text x="180" y="160" text-anchor="middle" font-size="15.5" fill="#94A3B8">No window, no dock icon, no waiting</text>
+  </g>
+</svg>
