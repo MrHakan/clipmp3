@@ -1,16 +1,16 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="Haul — copy a link, press ⇧⌘Y, it's downloaded" width="100%">
+  <img src="assets/banner.svg" alt="ClipMP3 — copy a link, press ⇧⌘Y, it's downloaded" width="100%">
 </p>
 
 <p align="center">
-  <a href="https://github.com/MrHakan/haul/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/MrHakan/haul?style=flat-square&color=2563EB"></a>
-  <a href="https://github.com/MrHakan/haul/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/MrHakan/haul/ci.yml?branch=main&style=flat-square&label=CI"></a>
+  <a href="https://github.com/MrHakan/clipmp3/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/MrHakan/clipmp3?style=flat-square&color=2563EB"></a>
+  <a href="https://github.com/MrHakan/clipmp3/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/MrHakan/clipmp3/ci.yml?branch=main&style=flat-square&label=CI"></a>
   <img alt="macOS 13+" src="https://img.shields.io/badge/macOS-13%2B-111827?style=flat-square&logo=apple">
   <img alt="Swift" src="https://img.shields.io/badge/Swift-AppKit-F05138?style=flat-square&logo=swift&logoColor=white">
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-38BDF8?style=flat-square"></a>
 </p>
 
-**Haul** is a tiny macOS menu bar downloader. Copy a link anywhere, press **⇧⌘Y**, and keep working. Haul
+**ClipMP3** is a tiny macOS menu bar downloader. Copy a link anywhere, press **⇧⌘Y**, and keep working. ClipMP3
 downloads it in the background and tells you when it's done. YouTube becomes an MP3, a playlist becomes a
 folder of numbered tracks, and a `.zip` or `.dmg` link is pulled over 16 parallel connections, IDM-style.
 
@@ -29,30 +29,30 @@ folder of numbered tracks, and a `.zip` or `.dmg` link is pulled over 16 paralle
 - **Any other file, fast.** Links to files (or pages yt-dlp doesn't know) go to [aria2](https://aria2.github.io):
   16 connections per file, automatic retries, and resume if the download is interrupted.
 - **Truly background.** No window, no Dock icon. A notification tells you when it's done; click it to see the file
-  in Finder. If notifications are off, Haul shows its own small banner instead.
+  in Finder. If notifications are off, ClipMP3 shows its own small banner instead.
 - **Several at once.** Paste a whole list of links: three download in parallel, the rest wait in line.
 - **Light and leak-free.** About 20 MB of memory and no CPU while idle (see [Memory](#memory)).
-- **Scriptable.** A `haul` command, a `haul://` URL scheme and a one-click browser bookmarklet.
+- **Scriptable.** A `clipmp3` command, a `clipmp3://` URL scheme and a one-click browser bookmarklet.
 
 ## Install
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/MrHakan/haul/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/MrHakan/clipmp3/main/install.sh | bash
 ```
 
 The script installs the latest release to `/Applications`, installs the download engines with
-[Homebrew](https://brew.sh) (`yt-dlp`, `ffmpeg`, `aria2`), adds the `haul` command and starts the app.
-Haul then starts with your Mac (turn that off under **Open at Login** in its menu).
+[Homebrew](https://brew.sh) (`yt-dlp`, `ffmpeg`, `aria2`), adds the `clipmp3` command and starts the app.
+ClipMP3 then starts with your Mac (turn that off under **Open at Login** in its menu).
 
 <details>
 <summary>Manual install</summary>
 
-1. Download `Haul.zip` from the [latest release](https://github.com/MrHakan/haul/releases/latest) and move
-   `Haul.app` to `/Applications`.
-2. Haul isn't notarized, so clear the download flag once:
-   `xattr -dr com.apple.quarantine /Applications/Haul.app`
+1. Download `ClipMP3.zip` from the [latest release](https://github.com/MrHakan/clipmp3/releases/latest) and move
+   `ClipMP3.app` to `/Applications`.
+2. ClipMP3 isn't notarized, so clear the download flag once:
+   `xattr -dr com.apple.quarantine /Applications/ClipMP3.app`
 3. Install the engines: `brew install yt-dlp ffmpeg aria2`
-4. Open Haul. An arrow icon appears in the menu bar.
+4. Open ClipMP3. An arrow icon appears in the menu bar.
 
 </details>
 
@@ -65,13 +65,13 @@ Haul then starts with your Mac (turn that off under **Open at Login** in its men
 | **⇧⌘Y** | Download the clipboard link. Media → **MP3**, files → as-is |
 | **⌃⌘Y** | Download the clipboard link. Media → **video (MP4)**, files → as-is |
 
-<img src="assets/menu.svg" alt="Haul menu: progress, download actions, recent files, settings" width="400" align="right">
+<img src="assets/menu.svg" alt="ClipMP3 menu: progress, download actions, recent files, settings" width="400" align="right">
 
 The menu bar icon shows progress (`42% +2` = the current download at 42% with two more running or waiting).
 The menu has the same actions plus:
 
 - **Recent:** the last 8 files; click one to show it in Finder.
-- **Open Downloads Folder / Change Folder…:** files go to `~/Downloads/Haul` by default:
+- **Open Downloads Folder / Change Folder…:** files go to `~/Downloads/ClipMP3` by default:
   `Music/` for MP3s, `Video/` for videos, `Files/` for everything else.
 - **Download Whole Playlists:** off = only the linked video.
 - **Install / Update Download Tools:** runs `brew upgrade yt-dlp`. If YouTube downloads suddenly fail, this fixes it
@@ -82,21 +82,21 @@ The menu has the same actions plus:
 ### Command line
 
 ```bash
-haul https://youtu.be/jNQXAC9IVRw             # MP3
-haul -v https://vimeo.com/76979871            # video
-haul "https://a.com/x.zip https://b.com/y.pdf"  # several links at once
-haul                                          # whatever is on the clipboard
+clipmp3 https://youtu.be/jNQXAC9IVRw             # MP3
+clipmp3 -v https://vimeo.com/76979871            # video
+clipmp3 "https://a.com/x.zip https://b.com/y.pdf"  # several links at once
+clipmp3                                          # whatever is on the clipboard
 ```
 
 ### Browser bookmarklet
 
-Create a bookmark with this as its URL, then click it on any page to send that page to Haul:
+Create a bookmark with this as its URL, then click it on any page to send that page to ClipMP3:
 
 ```text
-javascript:location.href='haul://grab?url='+encodeURIComponent(location.href)
+javascript:location.href='clipmp3://grab?url='+encodeURIComponent(location.href)
 ```
 
-Use `haul://grab?mode=video&url=…` for video.
+Use `clipmp3://grab?mode=video&url=…` for video.
 
 ## How it works
 
@@ -107,7 +107,7 @@ Use `haul://grab?mode=video&url=…` for video.
                                                                          └──▶ notification ─▶ click = show in Finder
 ```
 
-The shortcut uses Carbon's `RegisterEventHotKey`, so Haul needs **no Accessibility permission** and doesn't watch your
+The shortcut uses Carbon's `RegisterEventHotKey`, so ClipMP3 needs **no Accessibility permission** and doesn't watch your
 keyboard. Only that exact key combination ever wakes it up. Each download runs as its own short-lived
 process; when the process exits, every byte it used goes back to the system.
 
@@ -123,14 +123,14 @@ Measured on an M5 Pro with macOS 27, using `footprint` and `leaks`:
 
 Output from the download engines is read line by line and only the last 40 lines are kept per download.
 The recent list is capped at 8 and the fallback banner window is released when it disappears. When the queue
-empties, Haul hands freed memory back to macOS (`malloc_zone_pressure_relief`).
+empties, ClipMP3 hands freed memory back to macOS (`malloc_zone_pressure_relief`).
 
 ## Build from source
 
 ```bash
-git clone https://github.com/MrHakan/haul && cd haul
+git clone https://github.com/MrHakan/clipmp3 && cd clipmp3
 swift test                                 # unit tests (Swift Testing; Command Line Tools are enough)
-scripts/build-app.sh                       # -> build/Haul.app for this Mac
+scripts/build-app.sh                       # -> build/ClipMP3.app for this Mac
 ARCHS="arm64 x86_64" scripts/build-app.sh  # universal build, as released
 ```
 
@@ -139,25 +139,25 @@ ARCHS="arm64 x86_64" scripts/build-app.sh  # universal build, as released
 ### Releasing
 
 Bump `VERSION`, add a `## x.y.z` section to `CHANGELOG.md` and push to `main`. The **Release** workflow tests,
-builds a universal app, and publishes `Haul.zip` with its SHA-256 to a new GitHub release. The installer always
+builds a universal app, and publishes `ClipMP3.zip` with its SHA-256 to a new GitHub release. The installer always
 fetches the latest one.
 
 ## Troubleshooting
 
-- **"Haul can't be opened because Apple cannot check it":** run
-  `xattr -dr com.apple.quarantine /Applications/Haul.app`, or right-click the app → **Open**.
+- **"ClipMP3 can't be opened because Apple cannot check it":** run
+  `xattr -dr com.apple.quarantine /Applications/ClipMP3.app`, or right-click the app → **Open**.
 - **YouTube stopped working:** menu → **Install / Update Download Tools** (sites change; yt-dlp updates often).
-- **No notifications:** System Settings → Notifications → Haul → allow. The menu shows **Turn On Notifications…**
-  while they're off. Haul shows its own banner in the meantime.
-- **The shortcut does nothing:** another app may own it. Haul tells you at launch; the menu items still work.
-- **A download failed:** the reason is in the notification, and details are in `~/Library/Logs/Haul.log`.
+- **No notifications:** System Settings → Notifications → ClipMP3 → allow. The menu shows **Turn On Notifications…**
+  while they're off. ClipMP3 shows its own banner in the meantime.
+- **The shortcut does nothing:** another app may own it. ClipMP3 tells you at launch; the menu items still work.
+- **A download failed:** the reason is in the notification, and details are in `~/Library/Logs/ClipMP3.log`.
 
 ## Responsible use
 
-Haul is a tool for downloading media you're allowed to keep: your own uploads, Creative Commons and
+ClipMP3 is a tool for downloading media you're allowed to keep: your own uploads, Creative Commons and
 public-domain works, podcasts, files you have rights to. Respect copyright and each site's terms of service.
 
 ## Credits
 
 Built on [yt-dlp](https://github.com/yt-dlp/yt-dlp), [aria2](https://github.com/aria2/aria2) and
-[FFmpeg](https://ffmpeg.org). Haul is [MIT licensed](LICENSE).
+[FFmpeg](https://ffmpeg.org). ClipMP3 is [MIT licensed](LICENSE).

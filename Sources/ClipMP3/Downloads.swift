@@ -1,5 +1,5 @@
 import Foundation
-import HaulCore
+import ClipMP3Core
 
 final class Job {
     let id: Int
@@ -41,7 +41,7 @@ final class DownloadManager {
     private let maxConcurrent = 3
     private let maxRecent = 8
     private var nextID = 1
-    private let io = DispatchQueue(label: "haul.io", qos: .utility, attributes: .concurrent)
+    private let io = DispatchQueue(label: "clipmp3.io", qos: .utility, attributes: .concurrent)
 
     init(notifier: Notifier) { self.notifier = notifier }
 
@@ -93,7 +93,7 @@ final class DownloadManager {
 
     private func startMedia(_ job: Job) {
         guard let ytdlp = Tools.find("yt-dlp") else {
-            return finish(job, error: "yt-dlp is not installed. Choose “Install / Update Download Tools” in the Haul menu.")
+            return finish(job, error: "yt-dlp is not installed. Choose “Install / Update Download Tools” in the ClipMP3 menu.")
         }
         let folder = Settings.shared.folder(job.mode == .audio ? "Music" : "Video")
         let args = Planner.ytdlpArguments(url: job.url, mode: job.mode, folder: folder.path,
@@ -274,7 +274,7 @@ final class DownloadManager {
     }
 }
 
-/// Gives freed heap pages back to macOS. Called whenever Haul goes idle, so a burst of
+/// Gives freed heap pages back to macOS. Called whenever ClipMP3 goes idle, so a burst of
 /// downloads can't leave the app sitting on memory it no longer uses.
 enum Memory {
     static func relieve() {
@@ -284,9 +284,9 @@ enum Memory {
     }
 }
 
-/// Failures are appended to ~/Library/Logs/Haul.log (kept under 512 KB) for troubleshooting.
+/// Failures are appended to ~/Library/Logs/ClipMP3.log (kept under 512 KB) for troubleshooting.
 enum Log {
-    static let url = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Logs/Haul.log")
+    static let url = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Logs/ClipMP3.log")
 
     static func failure(url link: URL, lines: [String]) {
         let fm = FileManager.default

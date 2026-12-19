@@ -24,7 +24,7 @@ final class HotKeys {
     @discardableResult
     func register(keyCode: Int, modifiers: Int, id: UInt32, _ handler: @escaping () -> Void) -> Bool {
         var ref: EventHotKeyRef?
-        let hotKeyID = EventHotKeyID(signature: 0x4841_554C /* 'HAUL' */, id: id)
+        let hotKeyID = EventHotKeyID(signature: 0x434D_5033 /* 'CMP3' */, id: id)
         let status = RegisterEventHotKey(UInt32(keyCode), UInt32(modifiers), hotKeyID, GetApplicationEventTarget(), 0, &ref)
         guard status == noErr, let ref else { return false }
         refs.append(ref)

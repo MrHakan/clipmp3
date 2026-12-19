@@ -8,5 +8,5 @@ First release.
 - Works with ~1,800 media sites through yt-dlp; whole playlists into numbered folders (YouTube Mix links stay single).
 - Any other link downloads as a file over 16 connections with aria2 (curl fallback), with resume and collision-free names.
 - Menu bar progress, recent files, folder choice, open at login, one-click engine updates.
-- `haul` CLI, `haul://` URL scheme and browser bookmarklet.
+- `clipmp3` CLI, `clipmp3://` URL scheme and browser bookmarklet.
 - About 20 MB of memory, no leaks under a 200-download stress run.

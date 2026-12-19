@@ -1,21 +1,21 @@
 #!/bin/bash
-# Haul installer:  curl -fsSL https://raw.githubusercontent.com/MrHakan/haul/main/install.sh | bash
+# ClipMP3 installer:  curl -fsSL https://raw.githubusercontent.com/MrHakan/clipmp3/main/install.sh | bash
 set -euo pipefail
-REPO="MrHakan/haul"
-DEST="${HAUL_DEST:-/Applications}"
+REPO="MrHakan/clipmp3"
+DEST="${CLIPMP3_DEST:-/Applications}"
 [ -w "$DEST" ] || DEST="$HOME/Applications"
 mkdir -p "$DEST"
 
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
-echo "→ Downloading the latest Haul release…"
-curl -fsSL "https://github.com/$REPO/releases/latest/download/Haul.zip" -o "$tmp/Haul.zip"
-ditto -x -k "$tmp/Haul.zip" "$tmp"
+echo "→ Downloading the latest ClipMP3 release…"
+curl -fsSL "https://github.com/$REPO/releases/latest/download/ClipMP3.zip" -o "$tmp/ClipMP3.zip"
+ditto -x -k "$tmp/ClipMP3.zip" "$tmp"
 
-osascript -e 'quit app "Haul"' >/dev/null 2>&1 || true
-rm -rf "$DEST/Haul.app"
-mv "$tmp/Haul.app" "$DEST/Haul.app"
-xattr -dr com.apple.quarantine "$DEST/Haul.app" 2>/dev/null || true
-echo "✓ Installed $DEST/Haul.app"
+osascript -e 'quit app "ClipMP3"' >/dev/null 2>&1 || true
+rm -rf "$DEST/ClipMP3.app"
+mv "$tmp/ClipMP3.app" "$DEST/ClipMP3.app"
+xattr -dr com.apple.quarantine "$DEST/ClipMP3.app" 2>/dev/null || true
+echo "✓ Installed $DEST/ClipMP3.app"
 
 BREW="$(command -v brew || true)"
 for b in /opt/homebrew/bin/brew /usr/local/bin/brew; do [ -z "$BREW" ] && [ -x "$b" ] && BREW="$b"; done
@@ -28,10 +28,10 @@ fi
 
 for dir in /opt/homebrew/bin /usr/local/bin "$HOME/.local/bin"; do
   if [ -d "$dir" ] && [ -w "$dir" ]; then
-    ln -sf "$DEST/Haul.app/Contents/Resources/haul" "$dir/haul" && echo "✓ CLI: $dir/haul"
+    ln -sf "$DEST/ClipMP3.app/Contents/Resources/clipmp3" "$dir/clipmp3" && echo "✓ CLI: $dir/clipmp3"
     break
   fi
 done
 
-open "$DEST/Haul.app"
-echo "✓ Haul is running in the menu bar. Copy a link and press ⇧⌘Y (MP3) or ⌃⌘Y (video)."
+open "$DEST/ClipMP3.app"
+echo "✓ ClipMP3 is running in the menu bar. Copy a link and press ⇧⌘Y (MP3) or ⌃⌘Y (video)."

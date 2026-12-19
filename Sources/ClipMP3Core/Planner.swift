@@ -49,7 +49,7 @@ public enum Planner {
     /// Output template: playlists get their own folder and track numbers, single links don't.
     public static let outputTemplate = "%(playlist_title|.)s/%(playlist_index&{} - |)s%(title).180B.%(ext)s"
     public static let progressTemplate =
-        "download:HAUL_PROG %(progress._percent_str)s|%(info.playlist_index)s|%(info.n_entries)s|%(info.title)s"
+        "download:CMP3_PROG %(progress._percent_str)s|%(info.playlist_index)s|%(info.n_entries)s|%(info.title)s"
 
     public static func ytdlpArguments(url: URL, mode: Mode, folder: String, wholePlaylists: Bool) -> [String] {
         var a: [String]
@@ -65,7 +65,7 @@ public enum Planner {
             "-N", "8", "--no-mtime", "--ignore-errors",
             wantsPlaylist(url, wholePlaylists: wholePlaylists) ? "--yes-playlist" : "--no-playlist",
             "-P", folder, "-o", outputTemplate,
-            "--print", "after_move:HAUL_FILE %(filepath)s",
+            "--print", "after_move:CMP3_FILE %(filepath)s",
             "--progress", "--newline", "--progress-template", progressTemplate,
             "--", url.absoluteString,
         ]
@@ -84,6 +84,6 @@ public enum Planner {
 
     public static func curlArguments(url: URL, folder: String) -> [String] {
         ["-fL", "--retry", "3", "-sS", "-OJ", "--output-dir", folder, "-A", userAgent,
-         "-w", "HAUL_FILE %{filename_effective}\n", "--", url.absoluteString]
+         "-w", "CMP3_FILE %{filename_effective}\n", "--", url.absoluteString]
     }
 }

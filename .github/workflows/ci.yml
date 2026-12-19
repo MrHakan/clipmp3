@@ -23,7 +23,7 @@ jobs:
         run: ARCHS="arm64 x86_64" scripts/build-app.sh
       - name: Check bundle and scripts
         run: |
-          plutil -lint build/Haul.app/Contents/Info.plist
-          lipo -archs build/Haul.app/Contents/MacOS/Haul | grep -q "x86_64 arm64"
-          codesign --verify --strict build/Haul.app
-          bash -n install.sh bin/haul scripts/*.sh
+          plutil -lint build/ClipMP3.app/Contents/Info.plist
+          lipo -archs build/ClipMP3.app/Contents/MacOS/ClipMP3 | grep -q "x86_64 arm64"
+          codesign --verify --strict build/ClipMP3.app
+          bash -n install.sh bin/clipmp3 scripts/*.sh

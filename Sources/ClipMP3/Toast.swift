@@ -1,8 +1,8 @@
 import AppKit
 
-/// Fallback banner for when macOS notifications are turned off for Haul: a small, non-activating
+/// Fallback banner for when macOS notifications are turned off for ClipMP3: a small, non-activating
 /// panel in the top-right corner. One panel is reused while messages keep coming and released
-/// shortly after the last one fades, so an idle Haul holds no window at all.
+/// shortly after the last one fades, so an idle ClipMP3 holds no window at all.
 final class Toast {
     private var panel: NSPanel?
     private var titleLabel: NSTextField?

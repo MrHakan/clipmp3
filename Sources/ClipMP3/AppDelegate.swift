@@ -1,6 +1,6 @@
 import AppKit
 import Carbon.HIToolbox
-import HaulCore
+import ClipMP3Core
 
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let notifier = Notifier()
@@ -36,9 +36,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         downloads.cancelAll()
     }
 
-    /// haul://grab?url=<encoded link or text>&mode=audio|video — used by the `haul` CLI and the bookmarklet.
+    /// clipmp3://grab?url=<encoded link or text>&mode=audio|video — used by the `clipmp3` CLI and the bookmarklet.
     func application(_ application: NSApplication, open urls: [URL]) {
-        for url in urls where url.scheme == "haul" {
+        for url in urls where url.scheme == "clipmp3" {
             let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
             let text = items.first { $0.name == "url" }?.value ?? ""
             let mode: Mode = items.first { $0.name == "mode" }?.value == "video" ? .video : .audio
@@ -74,7 +74,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func openNotificationSettings() { notifier.openSettings() }
     @objc private func togglePlaylists() { Settings.shared.wholePlaylists.toggle() }
     @objc private func toggleLogin() { LoginItem.set(!LoginItem.isEnabled) }
-    @objc private func openProject() { NSWorkspace.shared.open(URL(string: "https://github.com/MrHakan/haul")!) }
+    @objc private func openProject() { NSWorkspace.shared.open(URL(string: "https://github.com/MrHakan/clipmp3")!) }
 
     @objc private func chooseFolder() {
         let panel = NSOpenPanel()
@@ -108,7 +108,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private func updateButton() {
         guard let button = statusItem.button else { return }
         let busy = downloads.isBusy
-        let image = NSImage(systemSymbolName: busy ? "arrow.down.circle.fill" : "arrow.down.circle", accessibilityDescription: "Haul")
+        let image = NSImage(systemSymbolName: busy ? "arrow.down.circle.fill" : "arrow.down.circle", accessibilityDescription: "ClipMP3")
         image?.isTemplate = true
         button.image = image
         if let job = downloads.running.first {
@@ -158,8 +158,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if !notifier.allowed { menu.addItem(item("Turn On Notifications…", #selector(openNotificationSettings))) }
         menu.addItem(.separator())
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "dev"
-        menu.addItem(item("About Haul \(version)", #selector(openProject)))
-        menu.addItem(NSMenuItem(title: "Quit Haul", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
+        menu.addItem(item("About ClipMP3 \(version)", #selector(openProject)))
+        menu.addItem(NSMenuItem(title: "Quit ClipMP3", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
     }
 
     private func item(_ title: String, _ action: Selector, key: String = "", mods: NSEvent.ModifierFlags = []) -> NSMenuItem {

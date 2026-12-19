@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import HaulCore
+@testable import ClipMP3Core
 
 @Suite struct LinksTests {
     @Test func findsLinksInText() {
@@ -67,10 +67,10 @@ import Testing
 
 @Suite struct OutputTests {
     @Test func parsesYtdlpLines() {
-        #expect(Output.parse("HAUL_FILE /a/b c.mp3") == .file("/a/b c.mp3"))
-        #expect(Output.parse("HAUL_PROG  45.3%|2|10|Song | Live") ==
+        #expect(Output.parse("CMP3_FILE /a/b c.mp3") == .file("/a/b c.mp3"))
+        #expect(Output.parse("CMP3_PROG  45.3%|2|10|Song | Live") ==
             .progress(percent: 45.3, index: 2, count: 10, title: "Song | Live"))
-        #expect(Output.parse("HAUL_PROG   0.4%|NA|NA|Me at the zoo") ==
+        #expect(Output.parse("CMP3_PROG   0.4%|NA|NA|Me at the zoo") ==
             .progress(percent: 0.4, index: nil, count: nil, title: "Me at the zoo"))
         #expect(Output.parse("[youtube] abc: Downloading webpage") == .other)
     }

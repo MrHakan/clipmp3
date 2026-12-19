@@ -1,6 +1,6 @@
 name: Release
 
-# Bump VERSION (and add a CHANGELOG section) on main -> a tested, universal Haul.zip is published.
+# Bump VERSION (and add a CHANGELOG section) on main -> a tested, universal ClipMP3.zip is published.
 on:
   push:
     branches: [main]
@@ -43,14 +43,14 @@ jobs:
         if: steps.v.outputs.new == 'true'
         run: |
           cd build
-          ditto -c -k --sequesterRsrc --keepParent Haul.app Haul.zip
-          shasum -a 256 Haul.zip > Haul.zip.sha256
-          cat Haul.zip.sha256
+          ditto -c -k --sequesterRsrc --keepParent ClipMP3.app ClipMP3.zip
+          shasum -a 256 ClipMP3.zip > ClipMP3.zip.sha256
+          cat ClipMP3.zip.sha256
       - name: Publish
         if: steps.v.outputs.new == 'true'
         run: |
           v="${{ steps.v.outputs.version }}"
           awk -v h="## $v" '$0==h {f=1; next} /^## / {f=0} f' CHANGELOG.md > notes.md
           printf '\n**Install:** `curl -fsSL https://raw.githubusercontent.com/%s/main/install.sh | bash`\n' "$GITHUB_REPOSITORY" >> notes.md
-          gh release create "v$v" build/Haul.zip build/Haul.zip.sha256 \
-            --target "$GITHUB_SHA" --title "Haul $v" --notes-file notes.md
+          gh release create "v$v" build/ClipMP3.zip build/ClipMP3.zip.sha256 \
+            --target "$GITHUB_SHA" --title "ClipMP3 $v" --notes-file notes.md

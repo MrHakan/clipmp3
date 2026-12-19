@@ -13,7 +13,7 @@ final class Settings {
     var base: URL {
         get {
             if let path = defaults.string(forKey: "folder") { return URL(fileURLWithPath: path, isDirectory: true) }
-            return FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Downloads/Haul", isDirectory: true)
+            return FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Downloads/ClipMP3", isDirectory: true)
         }
         set { defaults.set(newValue.path, forKey: "folder") }
     }
@@ -31,10 +31,10 @@ enum LoginItem {
 
     static func set(_ on: Bool) {
         do { if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() } }
-        catch { NSLog("Haul: login item: \(error.localizedDescription)") }
+        catch { NSLog("ClipMP3: login item: \(error.localizedDescription)") }
     }
 
-    /// Haul is meant to live in the background, so it opts in once; the menu toggle turns it off.
+    /// ClipMP3 is meant to live in the background, so it opts in once; the menu toggle turns it off.
     static func enableOnFirstLaunch() {
         let key = "loginItemConfigured"
         guard !UserDefaults.standard.bool(forKey: key) else { return }

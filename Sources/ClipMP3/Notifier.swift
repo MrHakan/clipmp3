@@ -16,7 +16,7 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
     private(set) var allowed = true
 
     /// Posting again with the same id replaces the banner ("Downloading…" -> "Downloaded").
-    /// When notifications are off for Haul, its own toast is shown instead, so feedback never gets lost.
+    /// When notifications are off for ClipMP3, its own toast is shown instead, so feedback never gets lost.
     func post(id: String, title: String, body: String, reveal: String? = nil, sound: Bool = false) {
         center.getNotificationSettings { [weak self] settings in
             let ok = settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional
@@ -38,7 +38,7 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
     }
 
     func openSettings() {
-        let id = Bundle.main.bundleIdentifier ?? "io.github.mrhakan.haul"
+        let id = Bundle.main.bundleIdentifier ?? "io.github.mrhakan.clipmp3"
         if let url = URL(string: "x-apple.systempreferences:com.apple.Notifications-Settings.extension?id=\(id)") {
             NSWorkspace.shared.open(url)
         }

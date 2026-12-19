@@ -9,10 +9,10 @@ public enum Output {
     }
 
     public static func parse(_ line: String) -> Event {
-        if line.hasPrefix("HAUL_FILE ") {
+        if line.hasPrefix("CMP3_FILE ") {
             return .file(String(line.dropFirst(10)))
         }
-        if line.hasPrefix("HAUL_PROG ") {
+        if line.hasPrefix("CMP3_PROG ") {
             let parts = line.dropFirst(10).split(separator: "|", maxSplits: 3, omittingEmptySubsequences: false).map(String.init)
             let pct = Double(parts[0].trimmingCharacters(in: .whitespaces).replacingOccurrences(of: "%", with: "")) ?? 0
             func int(_ i: Int) -> Int? { parts.count > i ? Int(parts[i]) : nil }
