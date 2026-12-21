@@ -24,14 +24,17 @@ folder of numbered tracks, and a `.zip` or `.dmg` link is pulled over 16 paralle
 - **Music & video from ~1,800 sites.** YouTube, YouTube Music, SoundCloud, Bandcamp, Vimeo, X, Instagram, TikTok and
   more through [yt-dlp](https://github.com/yt-dlp/yt-dlp). MP3s are best-quality VBR with title, artist and cover art
   embedded; videos are MP4 (H.264/AAC) so they play everywhere, including QuickTime.
-- **Whole playlists.** A playlist link downloads every item into `Playlist Name/1 - Title.mp3`. YouTube *Mix* links
+- **Whole playlists.** A playlist link downloads every item into `Playlist Name/01 - Title.mp3`. YouTube *Mix* links
   (the endless radio) stay a single song. Toggle it in the menu.
-- **Any other file, fast.** Links to files (or pages yt-dlp doesn't know) go to [aria2](https://aria2.github.io):
-  16 connections per file, automatic retries, and resume if the download is interrupted.
+- **Any other file, fast.** Links to files (with or without an extension) go to [aria2](https://aria2.github.io):
+  16 connections per file, automatic retries, and resume if the download is interrupted. If a link turns out to be
+  just a web page, ClipMP3 says so.
 - **Truly background.** No window, no Dock icon. A notification tells you when it's done; click it to see the file
-  in Finder. If notifications are off, ClipMP3 shows its own small banner instead.
+  in Finder. If notifications are off, ClipMP3 shows its own small banner instead. The menu bar icon also turns into a
+  ✓ or ! for a few seconds, so you see the result even in a Focus mode.
 - **Several at once.** Paste a whole list of links: three download in parallel, the rest wait in line.
-- **Light and leak-free.** About 20 MB of memory and no CPU while idle (see [Memory](#memory)).
+- **No clutter.** Unfinished pieces stay in a hidden `.partial` folder; your folders only ever show finished files.
+- **Light and leak-free.** 13 MB of memory at launch and no CPU while idle (see [Memory](#memory)).
 - **Scriptable.** A `clipmp3` command, a `clipmp3://` URL scheme and a one-click browser bookmarklet.
 
 ## Install
@@ -75,6 +78,8 @@ in the menu and the shortcut becomes ⇧⌘Y.
 The menu bar icon shows progress (`42% +2` = the current download at 42% with two more running or waiting).
 The menu has the same actions plus:
 
+- **Running downloads:** open one's submenu to cancel just that download.
+- **Retry Failed Downloads:** appears after a failure and continues from what was already downloaded.
 - **Recent:** the last 8 files; click one to show it in Finder.
 - **Open Downloads Folder / Change Folder…:** files go to `~/Downloads/ClipMP3` by default:
   `Music/` for MP3s, `Video/` for videos, `Files/` for everything else.
@@ -92,6 +97,8 @@ clipmp3 https://youtu.be/jNQXAC9IVRw             # MP3
 clipmp3 -v https://vimeo.com/76979871            # video
 clipmp3 "https://a.com/x.zip https://b.com/y.pdf"  # several links at once
 clipmp3                                          # whatever is on the clipboard
+clipmp3 --cancel                                 # stop all downloads
+clipmp3 --retry                                  # run failed downloads again
 ```
 
 ### Browser bookmarklet
@@ -124,8 +131,9 @@ Measured on an M5 Pro with macOS 27, using `footprint` and `leaks`:
 | Scenario | Footprint |
 |---|---|
 | Idle after launch | **13 MB** |
-| After an 8-track playlist plus 200 file downloads (5 MB each, 16 connections) | **24 MB** (peak 24 MB) |
-| Leaks reported by `leaks` after that run | **0** |
+| After 200 file downloads (5 MB each, 16 connections) | **21 MB** (peak 23 MB) |
+| After a mixed run: MP3, MP4, 8-track playlist, 100 files, cancels, failures, retries | **26–34 MB** (two runs, peak 36 MB) |
+| Leaks reported by `leaks` after each run | **0** |
 
 Output from the download engines is read line by line and only the last 40 lines are kept per download.
 The recent list is capped at 8 and the fallback banner window is released when it disappears. When the queue
@@ -160,6 +168,7 @@ fetches the latest one.
   while they're off. ClipMP3 shows its own banner in the meantime.
 - **The shortcut does nothing:** another app may own it. ClipMP3 tells you at launch; the menu items still work.
 - **A download failed:** the reason is in the notification, and details are in `~/Library/Logs/ClipMP3.log`.
+  **Retry Failed Downloads** in the menu tries again.
 
 ## Responsible use
 

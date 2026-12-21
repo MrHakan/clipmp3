@@ -33,8 +33,22 @@ public enum Output {
         return .other
     }
 
+    /// yt-dlp has no media for this link: either an unknown page, or a direct link to some other file.
     public static func isUnsupported(_ lines: [String]) -> Bool {
-        lines.contains { $0.contains("Unsupported URL") }
+        lines.contains { $0.contains("Unsupported URL") || $0.contains("URL could be a direct video link") }
+    }
+
+    /// Failures that usually mean the site changed and yt-dlp has to be updated.
+    public static func suggestsUpdate(_ lines: [String]) -> Bool {
+        let signs = ["please report this issue on", "HTTP Error 403", "nsig extraction failed", "Requested format is not available"]
+        return lines.contains { line in signs.contains { line.contains($0) } }
+    }
+
+    /// True when a downloaded "file" is really a web page (expired link, login wall, plain page).
+    public static func looksLikeHTML(_ head: Data) -> Bool {
+        let start = String(decoding: head.prefix(512), as: UTF8.self)
+            .trimmingCharacters(in: .whitespacesAndNewlines.union(CharacterSet(charactersIn: "\u{FEFF}"))).lowercased()
+        return start.hasPrefix("<!doctype html") || start.hasPrefix("<html")
     }
 
     /// One short, human sentence for a failure notification.
@@ -51,6 +65,7 @@ public enum Output {
         // "[youtube] dQw4w9WgXcQ: Video unavailable" -> "Video unavailable"
         if let r = s.range(of: #"^\[[^\]]+\] [^:\s]+: "#, options: .regularExpression) { s.removeSubrange(r) }
         if s.hasPrefix("curl: ") { s.removeFirst(6) }
+        if let r = s.range(of: "; please report this issue on") { s = String(s[..<r.lowerBound]) }
         if s.localizedCaseInsensitiveContains("Operation not permitted") {
             return "No access to the download folder. Allow it in System Settings → Privacy & Security → Files and Folders → ClipMP3."
         }

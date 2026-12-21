@@ -46,14 +46,14 @@ import Testing
     }
 
     @Test func audioArguments() {
-        let a = Planner.ytdlpArguments(url: yt, mode: .audio, folder: "/tmp/M", wholePlaylists: true)
+        let a = Planner.ytdlpArguments(url: yt, mode: .audio, folder: "/tmp/M", partial: "/tmp/P", wholePlaylists: true)
         #expect(a.contains("mp3") && a.contains("-x") && a.contains("--yes-playlist"))
-        #expect(a[a.firstIndex(of: "-P")! + 1] == "/tmp/M")
+        #expect(a.contains("home:/tmp/M") && a.contains("temp:/tmp/P"))   // unfinished pieces stay out of Music/
         #expect(Array(a.suffix(2)) == ["--", yt.absoluteString])   // a URL can never become an option
     }
 
     @Test func videoArguments() {
-        let a = Planner.ytdlpArguments(url: yt, mode: .video, folder: "/tmp/V", wholePlaylists: false)
+        let a = Planner.ytdlpArguments(url: yt, mode: .video, folder: "/tmp/V", partial: "/tmp/P", wholePlaylists: false)
         #expect(a.contains("--merge-output-format") && a.contains("--no-playlist") && !a.contains("-x"))
     }
 
@@ -61,6 +61,7 @@ import Testing
         let u = URL(string: "https://x.org/a.zip")!
         let a = Planner.aria2Arguments(url: u, folder: "/tmp/F")
         #expect(a.contains("16") && Array(a.suffix(2)) == ["--", u.absoluteString])
+        #expect(a.contains("--follow-torrent=false") && a.contains("--follow-metalink=false"))   // never joins a swarm
         #expect(Array(Planner.curlArguments(url: u, folder: "/tmp/F").suffix(2)) == ["--", u.absoluteString])
     }
 }
@@ -87,6 +88,18 @@ import Testing
         #expect(Output.errorSummary(["Exception: [A.cc:351] errorCode=3 URI=http://x", "  -> [B.cc:219] errorCode=3 Resource not found", "49fbaf|ERR |n/a|-|x"]) == "Resource not found")
         #expect(Output.errorSummary(["curl: (22) The requested URL returned error: 404"]) == "(22) The requested URL returned error: 404")
         #expect(Output.isUnsupported(["ERROR: Unsupported URL: https://example.com/"]))
+        #expect(Output.isUnsupported(["WARNING: [generic] URL could be a direct video link, returning it as such."]))
+        let broken = "ERROR: [youtube] abc: Unable to extract player; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues"
+        #expect(Output.errorSummary([broken]) == "Unable to extract player")
+        #expect(Output.suggestsUpdate([broken]))
+        #expect(!Output.suggestsUpdate(["ERROR: [youtube] abc: Video unavailable"]))
+    }
+
+    @Test func recognisesWebPages() {
+        #expect(Output.looksLikeHTML(Data("\u{FEFF}\n <!DOCTYPE html><html>".utf8)))
+        #expect(Output.looksLikeHTML(Data("<html lang=en>".utf8)))
+        #expect(!Output.looksLikeHTML(Data([0x50, 0x4B, 0x03, 0x04, 0xFF, 0xFE])))
+        #expect(!Output.looksLikeHTML(Data()))
     }
 
     @Test func splitsLinesAcrossChunksAndCarriageReturns() {

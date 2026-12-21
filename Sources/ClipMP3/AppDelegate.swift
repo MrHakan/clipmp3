@@ -8,6 +8,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let hotKeys = HotKeys()
     private var statusItem: NSStatusItem!
     private var uiPending = false
+    private var flashSymbol: String?
+    private var flashReset: DispatchWorkItem?
 
     static var audioShortcut: String { Settings.shared.plainShortcut ? "⌘Y" : "⇧⌘Y" }
     static let videoShortcut = "⌃⌘Y"
@@ -19,7 +21,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let base = Settings.shared.folder("")
         DispatchQueue.global(qos: .utility).async {
             try? FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
-            _ = try? FileManager.default.contentsOfDirectory(atPath: base.path)
+            DownloadManager.removeStalePartials(in: base)
         }
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         statusItem.button?.imagePosition = .imageLeading
@@ -27,6 +29,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.delegate = self
         statusItem.menu = menu
         downloads.onChange = { [weak self] in self?.scheduleUI() }
+        downloads.onFinish = { [weak self] ok in self?.flash(ok ? "checkmark.circle.fill" : "exclamationmark.circle.fill") }
         notifier.toast.onReleased = { Memory.relieve() }
         updateButton()
 
@@ -59,8 +62,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     /// clipmp3://grab?url=<encoded link or text>&mode=audio|video — used by the `clipmp3` CLI and the bookmarklet.
+    /// clipmp3://cancel and clipmp3://retry do the same as the menu items.
     func application(_ application: NSApplication, open urls: [URL]) {
         for url in urls where url.scheme == "clipmp3" {
+            if url.host == "cancel" { downloads.cancelAll(); continue }
+            if url.host == "retry" { downloads.retryFailed(); continue }
             let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
             let text = items.first { $0.name == "url" }?.value ?? ""
             let mode: Mode = items.first { $0.name == "mode" }?.value == "video" ? .video : .audio
@@ -86,6 +92,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func grabAudio() { grabClipboard(.audio) }
     @objc private func grabVideo() { grabClipboard(.video) }
     @objc private func cancelAll() { downloads.cancelAll() }
+    @objc private func cancelOne(_ item: NSMenuItem) { (item.representedObject as? Job).map(downloads.cancel) }
+    @objc private func retryFailed() { downloads.retryFailed() }
     @objc private func openFolder() {
         try? FileManager.default.createDirectory(at: Settings.shared.base, withIntermediateDirectories: true)
         NSWorkspace.shared.open(Settings.shared.base)
@@ -118,19 +126,34 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     // MARK: - Status item
 
+    /// The first change shows at once (instant feedback for ⌘Y), further ones at most twice a second.
     private func scheduleUI() {
         guard !uiPending else { return }
         uiPending = true
+        updateButton()
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
             self?.uiPending = false
             self?.updateButton()
         }
     }
 
+    /// Shows the result in the menu bar for a moment, visible even when Focus hides notifications.
+    private func flash(_ symbol: String) {
+        flashReset?.cancel()
+        flashSymbol = symbol
+        let work = DispatchWorkItem { [weak self] in
+            self?.flashSymbol = nil
+            self?.updateButton()
+        }
+        flashReset = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 4, execute: work)
+        updateButton()
+    }
+
     private func updateButton() {
         guard let button = statusItem.button else { return }
-        let busy = downloads.isBusy
-        let image = NSImage(systemSymbolName: busy ? "arrow.down.circle.fill" : "arrow.down.circle", accessibilityDescription: "ClipMP3")
+        let symbol = flashSymbol ?? (downloads.isBusy ? "arrow.down.circle.fill" : "arrow.down.circle")
+        let image = NSImage(systemSymbolName: symbol, accessibilityDescription: "ClipMP3")
         image?.isTemplate = true
         button.image = image
         if let job = downloads.running.first {
@@ -148,7 +171,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         for job in downloads.running {
             let part = job.index.map { i in " (\(i)\(job.count.map { "/\($0)" } ?? ""))" } ?? ""
-            menu.addItem(disabled("\(job.kind) \(Int(job.percent))%  \(job.label)\(part)"))
+            let row = NSMenuItem(title: "\(job.kind) \(Int(job.percent))%  \(job.label)\(part)", action: nil, keyEquivalent: "")
+            let cancel = item("Cancel This Download", #selector(cancelOne(_:)))
+            cancel.representedObject = job
+            row.submenu = NSMenu()
+            row.submenu?.addItem(cancel)
+            menu.addItem(row)
         }
         if !downloads.queued.isEmpty { menu.addItem(disabled("\(downloads.queued.count) waiting")) }
         menu.addItem(.separator())
@@ -157,6 +185,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                           mods: Settings.shared.plainShortcut ? [.command] : [.command, .shift]))
         menu.addItem(item("Download Clipboard as Video", #selector(grabVideo), key: "y", mods: [.command, .control]))
         if downloads.isBusy { menu.addItem(item("Cancel All Downloads", #selector(cancelAll))) }
+        if !downloads.failed.isEmpty {
+            menu.addItem(item("Retry Failed Downloads (\(downloads.failed.count))", #selector(retryFailed)))
+        }
 
         if !downloads.recent.isEmpty {
             menu.addItem(.separator())

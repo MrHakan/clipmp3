@@ -19,7 +19,8 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
     /// When notifications are off for ClipMP3, its own toast is shown instead, so feedback never gets lost.
     func post(id: String, title: String, body: String, reveal: String? = nil, sound: Bool = false) {
         center.getNotificationSettings { [weak self] settings in
-            let ok = settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional
+            // Allowed but with the alert style set to "None" would show nothing at all, so that counts as off.
+            let ok = settings.authorizationStatus == .authorized && settings.alertSetting == .enabled && settings.alertStyle != .none
             DispatchQueue.main.async {
                 guard let self else { return }
                 self.allowed = ok
@@ -66,7 +67,7 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
 enum Finder {
     static func reveal(_ path: String) {
         var isDir: ObjCBool = false
-        guard FileManager.default.fileExists(atPath: path, isDirectory: &isDir) else { return }
+        guard FileManager.default.fileExists(atPath: path, isDirectory: &isDir) else { NSSound.beep(); return }   // moved or deleted
         let url = URL(fileURLWithPath: path)
         if isDir.boolValue { NSWorkspace.shared.open(url) } else { NSWorkspace.shared.activateFileViewerSelecting([url]) }
     }

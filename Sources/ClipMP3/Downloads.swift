@@ -14,6 +14,8 @@ final class Job {
     var tail = Tail()
     var process: Process?
     var cancelled = false
+    /// Set when the link turned out to be a web page, so the notification can say so.
+    var savedPage = false
 
     init(id: Int, url: URL, mode: Mode) {
         self.id = id
@@ -35,27 +37,43 @@ final class DownloadManager {
     private(set) var running: [Job] = []
     private(set) var queued: [Job] = []
     private(set) var recent: [Recent] = []
+    private(set) var failed: [(url: URL, mode: Mode)] = []
     var onChange: (() -> Void)?
+    var onFinish: ((_ success: Bool) -> Void)?
 
     private let notifier: Notifier
     private let maxConcurrent = 3
     private let maxRecent = 8
     private var nextID = 1
+    private var activity: NSObjectProtocol?
     private let io = DispatchQueue(label: "clipmp3.io", qos: .utility, attributes: .concurrent)
 
-    init(notifier: Notifier) { self.notifier = notifier }
+    init(notifier: Notifier) {
+        self.notifier = notifier
+        // Paths only; whether a file still exists is checked on click (no disk access at launch).
+        recent = Settings.shared.recentPaths.prefix(maxRecent).map {
+            Recent(title: URL(fileURLWithPath: $0).lastPathComponent, path: $0)
+        }
+    }
 
     var isBusy: Bool { !running.isEmpty || !queued.isEmpty }
 
     func enqueue(_ urls: [URL], mode: Mode) {
         var added: [Job] = []
         for url in urls {
-            if (running + queued + added).contains(where: { $0.url == url && $0.mode == mode }) { continue }
+            if (running + queued + added).contains(where: { $0.url == url && ($0.mode == mode || $0.route == .file) }) { continue }
+            failed.removeAll { $0.url == url && $0.mode == mode }
             let job = Job(id: nextID, url: url, mode: mode)
             nextID += 1
             added.append(job)
         }
-        guard let first = added.first else { return }
+        guard let first = added.first else {
+            if let job = (running + queued).first(where: { $0.url == urls.first }) {
+                let state = running.contains { $0 === job } ? "\(Int(job.percent))%" : "waiting in line"
+                notifier.post(id: job.key, title: "Already on it: \(state)", body: job.label)
+            }
+            return
+        }
         queued += added
         // One "started" notice per paste, not one per link.
         if added.count == 1 {
@@ -71,14 +89,40 @@ final class DownloadManager {
     func cancelAll() {
         for job in queued { notifier.remove(id: job.key) }
         queued.removeAll()
-        for job in running {
-            job.cancelled = true
-            if let p = job.process, p.isRunning {
-                kill(childrenOf: p.processIdentifier)
-                p.terminate()
-            }
-        }
+        running.forEach(cancel)
         onChange?()
+    }
+
+    /// Stops one running download; the others go on.
+    func cancel(_ job: Job) {
+        job.cancelled = true
+        if let p = job.process, p.isRunning {
+            kill(childrenOf: p.processIdentifier)
+            p.terminate()
+        }
+    }
+
+    /// Runs every failed link again; files and media continue from what was already downloaded.
+    func retryFailed() {
+        let again = failed
+        failed.removeAll()
+        for mode in [Mode.audio, .video] {
+            let urls = again.filter { $0.mode == mode }.map(\.url)
+            if !urls.isEmpty { enqueue(urls, mode: mode) }
+        }
+    }
+
+    /// Leftovers of interrupted downloads are kept for resuming, but not forever.
+    static func removeStalePartials(in base: URL, olderThan days: Double = 7) {
+        let fm = FileManager.default
+        for root in [base.appendingPathComponent(".partial"), base.appendingPathComponent("Files/.partial")] {
+            let items = (try? fm.contentsOfDirectory(at: root, includingPropertiesForKeys: [.contentModificationDateKey])) ?? []
+            for item in items {
+                let date = (try? item.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate ?? Date()
+                if Date().timeIntervalSince(date) > days * 86_400 { try? fm.removeItem(at: item) }
+            }
+            rmdir(root.path)
+        }
     }
 
     // MARK: - Pipeline
@@ -89,6 +133,32 @@ final class DownloadManager {
             running.append(job)
             if job.route == .file { startFile(job) } else { startMedia(job) }
         }
+        updateActivity()
+    }
+
+    /// Keeps an idle Mac awake while something is downloading (the display may still sleep).
+    private func updateActivity() {
+        if isBusy, activity == nil {
+            activity = ProcessInfo.processInfo.beginActivity(options: .userInitiated, reason: "Downloading")
+        } else if !isBusy, let token = activity {
+            ProcessInfo.processInfo.endActivity(token)
+            activity = nil
+        }
+    }
+
+    /// <base>/.partial/<link>-<mode>/: every download works in its own hidden folder.
+    private func partialFolder(_ job: Job) -> URL {
+        Settings.shared.folder(".partial/\(FileNames.stableID(job.url))-\(job.mode.rawValue)")
+    }
+
+    private func hasFiles(_ folder: URL) -> Bool {
+        let all = FileManager.default.enumerator(at: folder, includingPropertiesForKeys: [.isRegularFileKey])
+        return all?.contains { (try? ($0 as? URL)?.resourceValues(forKeys: [.isRegularFileKey]))?.isRegularFile == true } ?? false
+    }
+
+    private func discard(_ partial: URL) {
+        try? FileManager.default.removeItem(at: partial)
+        rmdir(partial.deletingLastPathComponent().path)   // drops .partial/ only when empty
     }
 
     private func startMedia(_ job: Job) {
@@ -96,28 +166,42 @@ final class DownloadManager {
             return finish(job, error: "yt-dlp is not installed. Choose “Install / Update Download Tools” in the ClipMP3 menu.")
         }
         let folder = Settings.shared.folder(job.mode == .audio ? "Music" : "Video")
-        let args = Planner.ytdlpArguments(url: job.url, mode: job.mode, folder: folder.path,
+        let partial = partialFolder(job)
+        let args = Planner.ytdlpArguments(url: job.url, mode: job.mode, folder: folder.path, partial: partial.path,
                                           wholePlaylists: Settings.shared.wholePlaylists)
         run(ytdlp, args, in: folder, job: job) { [weak self] status in
             guard let self else { return }
-            if job.cancelled || !job.files.isEmpty || status == 0 {
-                self.finish(job)
-            } else if Output.isUnsupported(job.tail.lines) {
+            if job.cancelled {
+                self.discard(partial)
+                return self.finish(job)
+            }
+            let lines = job.tail.lines
+            if job.files.isEmpty, Output.isUnsupported(lines) {
+                self.discard(partial)
                 job.route = .file            // not a media page: fetch the URL itself, IDM-style
                 job.tail = Tail()
-                self.startFile(job)
+                job.percent = 0
+                return self.startFile(job)
+            }
+            if status == 0 || !self.hasFiles(partial) { self.discard(partial) }   // otherwise kept, so a retry resumes
+            let wanted = job.mode == .audio ? "mp3" : "mp4"
+            if status != 0, !job.files.contains(where: { $0.lowercased().hasSuffix("." + wanted) }) {
+                let hint = Output.suggestsUpdate(lines) ? " Try “Install / Update Download Tools” in the menu." : ""
+                self.finish(job, error: Output.errorSummary(lines) + hint)
+            } else if job.files.isEmpty {
+                self.finish(job, error: "Nothing to download at this link.")
             } else {
-                self.finish(job, error: Output.errorSummary(job.tail.lines))
+                self.finish(job)
             }
         }
     }
 
-    /// Each file downloads into its own Files/.partial/<id>/ folder, so parallel downloads of
-    /// same-named files can't collide; the finished file is then moved next to the others under a
-    /// unique name (on the main thread, so the name check can't race).
+    /// Each file downloads into its own partial folder, so parallel downloads of same-named files
+    /// can't collide; the finished file is then moved next to the others under a unique name
+    /// (on the main thread, so the name check can't race).
     private func startFile(_ job: Job) {
         let folder = Settings.shared.folder("Files")
-        let partial = folder.appendingPathComponent(".partial/\(FileNames.stableID(job.url))", isDirectory: true)
+        let partial = partialFolder(job)
         let (exe, args): (String, [String])
         if let aria2 = Tools.find("aria2c") {
             (exe, args) = (aria2, Planner.aria2Arguments(url: job.url, folder: partial.path))
@@ -129,24 +213,41 @@ final class DownloadManager {
             guard let self else { return }
             let fm = FileManager.default
             if job.cancelled {
-                try? fm.removeItem(at: partial)
+                self.discard(partial)
                 return self.finish(job)
             }
             guard status == 0 else {
                 return self.finish(job, error: Output.errorSummary(job.tail.lines))   // partial kept for resume
             }
-            job.files = job.files.compactMap { path in
-                let src = URL(fileURLWithPath: path)
-                let name = FileNames.unique(src.lastPathComponent) {
-                    fm.fileExists(atPath: folder.appendingPathComponent($0).path)
+            do {
+                guard !job.files.isEmpty else { throw CocoaError(.fileNoSuchFile) }
+                try fm.createDirectory(at: folder, withIntermediateDirectories: true)
+                job.files = try job.files.map { path in
+                    let src = URL(fileURLWithPath: path)
+                    var wanted = src.lastPathComponent
+                    if self.isWebPage(src) {
+                        job.savedPage = true
+                        if !["html", "htm", "xhtml", "txt"].contains(src.pathExtension.lowercased()) { wanted += ".html" }
+                    }
+                    let name = FileNames.unique(wanted) { fm.fileExists(atPath: folder.appendingPathComponent($0).path) }
+                    let dst = folder.appendingPathComponent(name)
+                    try fm.moveItem(at: src, to: dst)
+                    return dst.path
                 }
-                let dst = folder.appendingPathComponent(name)
-                return (try? fm.moveItem(at: src, to: dst)) != nil ? dst.path : nil
+            } catch {
+                // The download itself is fine, so it stays in the partial folder instead of being deleted.
+                job.files = []
+                return self.finish(job, error: "Couldn't save to \(folder.path): \(error.localizedDescription)")
             }
-            try? fm.removeItem(at: partial)
-            rmdir(partial.deletingLastPathComponent().path)   // drops .partial/ only when empty
+            self.discard(partial)
             self.finish(job)
         }
+    }
+
+    private func isWebPage(_ file: URL) -> Bool {
+        guard let handle = try? FileHandle(forReadingFrom: file) else { return false }
+        defer { try? handle.close() }
+        return Output.looksLikeHTML((try? handle.read(upToCount: 512)) ?? Data())
     }
 
     private func finish(_ job: Job, error: String? = nil) {
@@ -157,22 +258,27 @@ final class DownloadManager {
             recent.insert(Recent(title: URL(fileURLWithPath: path).lastPathComponent, path: path), at: 0)
         }
         if recent.count > maxRecent { recent.removeLast(recent.count - maxRecent) }
+        if !job.files.isEmpty { Settings.shared.recentPaths = recent.map(\.path) }
 
         if job.cancelled {
             notifier.remove(id: job.key)
-        } else if !job.files.isEmpty {
+        } else if let error {
+            Log.failure(url: job.url, lines: job.tail.lines + [error])
+            failed.append((job.url, job.mode))
+            if failed.count > 50 { failed.removeFirst() }
+            notifier.post(id: job.key, title: "Download failed", body: "\(error)\n\(Links.short(job.url))", sound: true)
+        } else if job.savedPage, let page = job.files.first {
+            notifier.post(id: job.key, title: "Saved a web page", body: "This link has no media or file, only a page: \(URL(fileURLWithPath: page).lastPathComponent)",
+                          reveal: page, sound: true)
+        } else {
             let n = job.files.count
             let name = URL(fileURLWithPath: job.files[0]).lastPathComponent
             let total = job.count ?? n
             let title = n < total ? "Downloaded \(n) of \(total) ✓" : (n > 1 ? "Downloaded \(n) files ✓" : "Downloaded ✓")
             let body = n > 1 ? "\(URL(fileURLWithPath: folder ?? "").lastPathComponent)/ · \(name)…" : name
             notifier.post(id: job.key, title: title, body: body, reveal: n > 1 ? folder : job.files[0], sound: true)
-        } else if let error {
-            Log.failure(url: job.url, lines: job.tail.lines)
-            notifier.post(id: job.key, title: "Download failed", body: "\(error)\n\(Links.short(job.url))", sound: true)
-        } else {
-            notifier.post(id: job.key, title: "Already downloaded ✓", body: job.label)
         }
+        if !job.cancelled { onFinish?(error == nil) }
         pump()
         if !isBusy { Memory.relieve() }
         onChange?()

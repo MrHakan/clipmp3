@@ -46,12 +46,14 @@ public enum Planner {
         return true
     }
 
-    /// Output template: playlists get their own folder and track numbers, single links don't.
-    public static let outputTemplate = "%(playlist_title|.)s/%(playlist_index&{} - |)s%(title).180B.%(ext)s"
+    /// Output template: playlists get their own folder and track numbers (01, 02, … so every player
+    /// sorts them correctly), single links don't.
+    public static let outputTemplate = "%(playlist_title|.)s/%(playlist_index&{:02d} - |)s%(title).180B.%(ext)s"
     public static let progressTemplate =
         "download:CMP3_PROG %(progress._percent_str)s|%(info.playlist_index)s|%(info.n_entries)s|%(info.title)s"
 
-    public static func ytdlpArguments(url: URL, mode: Mode, folder: String, wholePlaylists: Bool) -> [String] {
+    /// Unfinished pieces live in `partial`; only the finished MP3/MP4 ever appears in `folder`.
+    public static func ytdlpArguments(url: URL, mode: Mode, folder: String, partial: String, wholePlaylists: Bool) -> [String] {
         var a: [String]
         switch mode {
         case .audio:
@@ -64,7 +66,9 @@ public enum Planner {
             "--embed-metadata", "--embed-thumbnail",
             "-N", "8", "--no-mtime", "--ignore-errors",
             wantsPlaylist(url, wholePlaylists: wholePlaylists) ? "--yes-playlist" : "--no-playlist",
-            "-P", folder, "-o", outputTemplate,
+            // A direct link to some other file (zip, …) is skipped here and handed to aria2 instead.
+            "--match-filters", "ext!=?unknown_video",
+            "-P", "home:" + folder, "-P", "temp:" + partial, "-o", outputTemplate,
             "--print", "after_move:CMP3_FILE %(filepath)s",
             "--progress", "--newline", "--progress-template", progressTemplate,
             "--", url.absoluteString,
@@ -76,9 +80,12 @@ public enum Planner {
         "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15"
 
     /// IDM-style segmented download: 16 connections, resumable via aria2's control file.
+    /// A .torrent/.metalink link saves that file; aria2 must not join the swarm (it would seed forever).
     public static func aria2Arguments(url: URL, folder: String) -> [String] {
-        ["-x", "16", "-s", "16", "-k", "1M", "--file-allocation=none", "--auto-file-renaming=true",
-         "--max-tries=5", "--retry-wait=2", "--console-log-level=warn", "--summary-interval=1",
+        ["-x", "16", "-s", "16", "-k", "1M", "--file-allocation=none",
+         // The folder belongs to this link alone: continue whatever is in it, or start over if the server can't.
+         "--continue=true", "--always-resume=false", "--allow-overwrite=true", "--auto-file-renaming=false",
+         "--follow-torrent=false", "--follow-metalink=false", "--max-tries=5", "--retry-wait=2", "--console-log-level=warn", "--summary-interval=1",
          "--download-result=full", "-U", userAgent, "-d", folder, "--", url.absoluteString]
     }
 

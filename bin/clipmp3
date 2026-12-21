@@ -3,11 +3,14 @@
 #   clipmp3 <link> [link…]      media -> MP3, anything else -> the file itself
 #   clipmp3 -v <link> [link…]   media -> video (MP4)
 #   clipmp3                     use the link(s) on the clipboard
+#   clipmp3 --cancel            stop all downloads
+#   clipmp3 --retry             run failed downloads again
 set -euo pipefail
 mode=audio
 case "${1:-}" in
   -v|--video) mode=video; shift ;;
-  -h|--help) sed -n '2,6p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+  --cancel|--retry) open -g "clipmp3://${1#--}"; exit 0 ;;
+  -h|--help) sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
 esac
 text="$*"
 [ -n "$text" ] || text="$(pbpaste)"

@@ -29,6 +29,12 @@ final class Settings {
         set { defaults.set(newValue, forKey: "plainShortcut") }
     }
 
+    /// Files shown under "Recent", newest first.
+    var recentPaths: [String] {
+        get { defaults.stringArray(forKey: "recent") ?? [] }
+        set { defaults.set(newValue, forKey: "recent") }
+    }
+
     func folder(_ name: String) -> URL { base.appendingPathComponent(name, isDirectory: true) }
 }
 
